@@ -1,19 +1,16 @@
 import React from "react";
 import { Button } from "@/common/components/atoms/button";
+import { Progress } from "@/common/components/atoms/progress";
+import Spinner from "@/common/components/atoms/spinner";
+import { mergeClasses } from "@/common/lib/utils/mergeClasses";
+import type { ProposalData } from "@/fidgets/community/nouns-dao";
+import moment from "moment";
 import { FaArrowLeft } from "react-icons/fa6";
 import { RiExternalLinkLine } from "react-icons/ri";
-import { Progress } from "@/common/components/atoms/progress";
-import type { ProposalData } from "@/fidgets/community/nouns-dao";
-import {
-  StatusBadge,
-  estimateBlockTime,
-} from "@/fidgets/community/nouns-dao/components/ProposalListView";
-import { mergeClasses } from "@/common/lib/utils/mergeClasses";
-import Spinner from "@/common/components/atoms/spinner";
-import moment from "moment";
 import { useEnsName } from "wagmi";
 import { mainnet } from "wagmi/chains";
-
+import { StatusBadge } from "./BuilderProposalItem";
+import { estimateBlockTime } from "./ProposalListRowItem";
 const VoteStat = ({ label, value, total, progressColor, labelColor }) => {
   const percentage = Math.round((100.0 * value) / total);
   return (
