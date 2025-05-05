@@ -23,7 +23,7 @@ const VoteStat = ({ label, value, total, progressColor, labelColor }) => {
     <div
       className={mergeClasses(
         "grid gap-1 flex-1 text-center rounded-[8px]",
-        "border border-gray-200 bg-gray-50 p-2 px-3",
+        "border border-gray-200 bg-gray-50 p-2 px-3"
       )}
     >
       <div className="text-xs/[1.25]" style={{ color: labelColor }}>
@@ -48,7 +48,7 @@ const InfoBox = ({ label, subtext, value }) => {
     <div
       className={mergeClasses(
         "flex flex-col items-center text-center",
-        "gap-1.5 flex-1 border border-gray-200 bg-white rounded-[8px] p-2 px-3",
+        "gap-1.5 flex-1 border border-gray-200 bg-white rounded-[8px] p-2 px-3"
       )}
     >
       <div className="text-xs/[1.25] flex-auto text-gray-800 font-medium">
@@ -92,31 +92,23 @@ const AddressInfo = ({ label, address }) => {
   );
 };
 
-export const NounsProposalDetailView = ({
-  proposal,
-  versions,
-  goBack,
-  currentBlock,
-  loading,
-  headingsFont,
-  bodyFont,
-}: {
+// Refined prop types: remove versions, only use proposal
+interface NounsProposalDetailViewProps {
   proposal: NounsProposalData;
-  versions: any[];
   goBack: () => void;
   currentBlock: { number: number; timestamp: number };
   loading: boolean;
   headingsFont?: string;
   bodyFont?: string;
-}) => {
+}
 
+export const NounsProposalDetailView: React.FC<
+  NounsProposalDetailViewProps
+> = ({ proposal, goBack, currentBlock, loading, headingsFont, bodyFont }) => {
   const proposer = proposal?.proposer?.id;
   const sponsor = proposal?.signers?.length
     ? proposal.signers[0].id
     : undefined;
-
-  const isVersionsArray = Array.isArray(versions);
-  const version = isVersionsArray ? versions.length : 1;
 
   const { data: proposerEnsName } = useEnsName({
     address: proposer as Address,
@@ -152,35 +144,39 @@ export const NounsProposalDetailView = ({
 
   const totalVotes = votes.for + votes.against + votes.abstain;
 
+  const version = 1;
 
   let lastUpdated;
-  if (isVersionsArray && versions[0]?.createdAt) {
-    lastUpdated = moment(Number(versions[0].createdAt) * 1000).fromNow();
-  } else if (proposal.lastUpdatedTimestamp) {
-    lastUpdated = moment(Number(proposal.lastUpdatedTimestamp) * 1000).fromNow();
+  if (proposal.lastUpdatedTimestamp) {
+    lastUpdated = moment(
+      Number(proposal.lastUpdatedTimestamp) * 1000
+    ).fromNow();
   } else if (proposal.createdTimestamp) {
     lastUpdated = moment(Number(proposal.createdTimestamp) * 1000).fromNow();
   } else {
     lastUpdated = "N/A";
   }
 
-  const isFirstVersion = proposal.createdTimestamp === proposal.lastUpdatedTimestamp;
-  const lastUpdatedText = isFirstVersion ? `Created ${lastUpdated}` : `Updated ${lastUpdated}`;
+  const isFirstVersion =
+    proposal.createdTimestamp === proposal.lastUpdatedTimestamp;
+  const lastUpdatedText = isFirstVersion
+    ? `Created ${lastUpdated}`
+    : `Updated ${lastUpdated}`;
 
   const endDate = currentBlock
     ? estimateBlockTime(
-      Number(proposal.endBlock),
-      currentBlock.number,
-      currentBlock.timestamp,
-    )
+        Number(proposal.endBlock),
+        currentBlock.number,
+        currentBlock.timestamp
+      )
     : new Date();
   const formattedEndDate = moment(endDate).format("MMM D, YYYY");
   const formattedEndTime = moment(endDate).format("h:mm A");
 
   const processDescription = (description: string): string => {
-    const lines = description.split('\n');
-    if (lines.length > 0 && lines[0].trim().startsWith('#')) {
-      return lines.slice(1).join('\n').trim();
+    const lines = description.split("\n");
+    if (lines.length > 0 && lines[0].trim().startsWith("#")) {
+      return lines.slice(1).join("\n").trim();
     }
     return description;
   };
@@ -221,18 +217,23 @@ export const NounsProposalDetailView = ({
             <div className="flex flex-col gap-2">
               <div className="flex items-center">
                 <StatusBadge
-                  status={getProposalState(
-                    proposal,
-                    currentBlock
-                  )}
+                  status={getProposalState(proposal, currentBlock)}
                   className="px-[8px] rounded-[6px]  text-[10px]/[1.25] font-medium"
                 />
               </div>
-              <p className="font-medium text-base/[1.25]" style={{ fontFamily: headingsFont }}>{proposal.title}</p>
+              <p
+                className="font-medium text-base/[1.25]"
+                style={{ fontFamily: headingsFont }}
+              >
+                {proposal.title}
+              </p>
 
               <div className="grid grid-cols-2 gap-3">
                 {proposerEnsOrAddress && (
-                  <AddressInfo label="Proposer" address={proposerEnsOrAddress} />
+                  <AddressInfo
+                    label="Proposer"
+                    address={proposerEnsOrAddress}
+                  />
                 )}
                 {sponsorEnsOrAddress && (
                   <AddressInfo label="Sponsor" address={sponsorEnsOrAddress} />
@@ -302,7 +303,12 @@ export const NounsProposalDetailView = ({
             </div>
           </div>
           <div className="flex flex-col gap-2 pb-8 font-normal">
-            <h2 className="font-medium text-sm/[1.25]" style={{ fontFamily: headingsFont }}>Description</h2>
+            <h2
+              className="font-medium text-sm/[1.25]"
+              style={{ fontFamily: headingsFont }}
+            >
+              Description
+            </h2>
             <div className="text-sm/[1.25] border border-gray-200 p-4 rounded-md whitespace-pre-wrap">
               <ReactMarkdown
                 rehypePlugins={[rehypeRaw]}
