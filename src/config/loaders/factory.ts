@@ -1,72 +1,35 @@
-import { ConfigLoader, ConfigLoadContext, ConfigLoadingStrategy } from './types';
-import { RuntimeConfigLoader } from './runtimeLoader';
-import {
-  resolveCommunityFromDomain,
-} from './registry';
+import { ConfigLoadContext } from './types';
+import { resolveCommunityFromDomain } from './registry';
 
 /**
- * Factory for creating the config loader
- * All communities use runtime loading
+ * Resolve community ID from context
+ * 
+ * Priority order:
+ * 1. Explicit context.communityId
+ * 2. Development override (NEXT_PUBLIC_TEST_COMMUNITY) - for local testing
+ * 3. Domain resolution (production or localhost subdomains)
+ * 4. Environment variable (NEXT_PUBLIC_COMMUNITY) - fallback
  */
-export class ConfigLoaderFactory {
-  private runtimeLoader: RuntimeConfigLoader;
-
-  constructor() {
-    this.runtimeLoader = new RuntimeConfigLoader();
+export function resolveCommunityId(context: ConfigLoadContext): string | undefined {
+  let communityId = context.communityId;
+  
+  // Development override: allows testing communities locally
+  // Set NEXT_PUBLIC_TEST_COMMUNITY=example to test 'example' community
+  if (!communityId && process.env.NODE_ENV === 'development') {
+    communityId = process.env.NEXT_PUBLIC_TEST_COMMUNITY || undefined;
+  }
+  
+  // Resolve from domain if still no community ID
+  if (!communityId && context.domain) {
+    communityId = resolveCommunityFromDomain(context.domain) || undefined;
   }
 
-  /**
-   * Get the loader for the given context
-   * Always returns the runtime loader
-   */
-  getLoader(context: ConfigLoadContext): ConfigLoader {
-    // Priority order for community ID resolution:
-    // 1. Explicit context.communityId
-    // 2. Development override (NEXT_PUBLIC_TEST_COMMUNITY) - for local testing
-    // 3. Domain resolution (production or localhost subdomains)
-    // 4. Environment variable (NEXT_PUBLIC_COMMUNITY) - fallback
-    
-    let communityId = context.communityId;
-    
-    // Development override: allows testing communities locally
-    // Set NEXT_PUBLIC_TEST_COMMUNITY=example to test 'example' community
-    if (!communityId && process.env.NODE_ENV === 'development') {
-      communityId = process.env.NEXT_PUBLIC_TEST_COMMUNITY || undefined;
-    }
-    
-    // Resolve from domain if still no community ID
-    if (!communityId && context.domain) {
-      communityId = resolveCommunityFromDomain(context.domain) || undefined;
-    }
-
-    // Final fallback to env var
-    if (!communityId) {
-      communityId = process.env.NEXT_PUBLIC_COMMUNITY || undefined;
-    }
-
-    // Always use runtime loader
-    return this.runtimeLoader;
+  // Final fallback to env var
+  if (!communityId) {
+    communityId = process.env.NEXT_PUBLIC_COMMUNITY || undefined;
   }
 
-  /**
-   * Get the loading strategy for a given context
-   */
-  getStrategy(_context: ConfigLoadContext): ConfigLoadingStrategy {
-    return 'runtime';
-  }
-}
-
-// Singleton instance
-let factoryInstance: ConfigLoaderFactory | null = null;
-
-/**
- * Get the global config loader factory instance
- */
-export function getConfigLoaderFactory(): ConfigLoaderFactory {
-  if (!factoryInstance) {
-    factoryInstance = new ConfigLoaderFactory();
-  }
-  return factoryInstance;
+  return communityId;
 }
 
 /**
